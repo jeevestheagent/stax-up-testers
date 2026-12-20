@@ -96,7 +96,7 @@
     "goal": "Sign in, find out how much she owes in total and when she will be debt free, then check what the Payoff Plan says to pay first.",
     "locale": "en-US",
     "geo": [41.8781, -87.6298],
-    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "large", "theme": "light"}
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 27, "text_size": "large", "theme": "light"}
   },
   {
     "id": "jonas",
@@ -114,7 +114,7 @@
     "goal": "Sign in and read every number on the Dashboard and the Payoff Plan with his huge text: nothing may be cut off or overlap.",
     "locale": "en-US",
     "geo": [33.4484, -112.074],
-    "device": {"simulator": "iPhone 16 Pro Max", "ios": 18, "text_size": "extra-extra-extra-large", "theme": "light"}
+    "device": {"simulator": "iPhone 16 Pro Max", "ios": 27, "text_size": "extra-extra-extra-large", "theme": "light"}
   },
   {
     "id": "yuki",
@@ -123,7 +123,7 @@
     "goal": "Sign in, look at this month's spending, search for one purchase, and check the Budget tab in dark mode.",
     "locale": "en-US",
     "geo": [47.6062, -122.3321],
-    "device": {"simulator": "iPhone 16", "ios": 18, "text_size": "medium", "theme": "dark"}
+    "device": {"simulator": "iPhone 16", "ios": 27, "text_size": "medium", "theme": "dark"}
   },
   {
     "id": "amira",
@@ -150,7 +150,7 @@
     "goal": "Sign in and use every tab once; report any text, button or number he cannot read, reach or tell apart.",
     "locale": "en-US",
     "geo": [44.9778, -93.265],
-    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "accessibility-extra-extra-extra-large", "theme": "dark", "increase_contrast": true, "reduce_motion": true}
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 27, "text_size": "accessibility-extra-extra-extra-large", "theme": "dark", "increase_contrast": true, "reduce_motion": true}
   },
   {
     "id": "giulia",
@@ -177,7 +177,7 @@
     "goal": "Sign in, log an extra payment on one debt, try the windfall planner, and try wrong or empty inputs on each form.",
     "locale": "en-US",
     "geo": [37.7749, -122.4194],
-    "device": {"simulator": "iPhone 16e", "ios": 18, "text_size": "extra-large", "theme": "light"}
+    "device": {"simulator": "iPhone 16e", "ios": 27, "text_size": "extra-large", "theme": "light"}
   },
   {
     "id": "tom",
