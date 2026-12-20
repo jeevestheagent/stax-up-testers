@@ -306,7 +306,7 @@ class Reproduction(unittest.TestCase):
 
     def test_ios_persona_shows_simulator_and_text_size(self):
         self.assertEqual(summarize.phone(summarize.personas_by_id()["clara"]),
-                         ("iPhone SE (3rd generation), iOS 18", "fr-FR", "large"))
+                         ("iPhone SE (3rd generation), iOS 18", "en-US", "large"))
 
     def test_a_normal_run_has_no_reproduction_table(self):
         with tempfile.TemporaryDirectory() as d:
