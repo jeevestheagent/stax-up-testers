@@ -41,13 +41,32 @@ Web (the site in the phone's browser)
   crashes twice, or after 4 different attempts on the same blocked step.
 - Write everything under `results/<persona>/`. Nothing else.
 
-## What to check (adapt to your app)
-1. First launch and onboarding until the main screen.
+## The app: Stax Up
+Stax Up is a personal finance app that helps people get out of debt. Its tabs are Dashboard
+(home), Payoff Plan (the debt payoff plan: which debt to pay first, debt-free date, extra
+payments, windfall planner), Spending (transactions, search, spending mix), Budget (bills,
+subscriptions, savings finder) and Profile (settings).
+
+## Signing in
+- Read `briefs/login.md` first: it holds the test account to sign in with. Use only that
+  account. Never create a new account, never link a real bank, never type any other
+  e-mail or password you find.
+- The account holds made-up sample data, shared by every tester. Do NOT delete the
+  account, sign out of other devices, or change the e-mail or password. If you change a
+  setting to test it, put it back the way it was before you finish.
+- Never write the password into a report, a screenshot name or findings.json.
+
+## What to check
+1. Sign-in screen and the first screen after it.
 2. The persona's goal (personas.json, `goal`).
-3. Layout on THIS device: cut text, buttons hidden by the keyboard, notch or home bar,
+3. Numbers: every amount, percent and date must be readable, not cut off, and make sense
+   next to each other (totals that do not add up, negative amounts shown as positive,
+   a debt-free date in the past, NaN, $0 where there should be a value).
+4. Layout on THIS device: cut text, buttons hidden by the keyboard, notch or home bar,
    large text sizes, dark mode contrast.
-4. Error and empty states: no network answer, empty lists, wrong input.
-5. Accessibility: when `screen.py` ends with an `accessibility check` line (controls with no
+5. Error and empty states: wrong input in forms (letters in amount fields, empty fields,
+   huge numbers), slow or missing network answers.
+6. Accessibility: when `screen.py` ends with an `accessibility check` line (controls with no
    name, touch targets under 48 dp / 44 pt), look at those controls on the screenshot. Report
    each kind once, with the screens where you saw it: minor, unless it stops a task.
 

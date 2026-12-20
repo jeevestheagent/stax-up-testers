@@ -10,10 +10,10 @@ on:
     inputs:
       android_personas:
         description: Android personas from personas.json (comma-separated, all = every Android persona, none = skip Android)
-        default: "anna,malik"
+        default: "none"   # Stax Up ships on iOS only
       ios_personas:
         description: iOS personas from personas.json (comma-separated, all = every iOS persona, none = skip iOS)
-        default: "clara,jonas"
+        default: "clara,noah,yuki,sven,wei"   # 5 = the free plan's macOS limit
       web_personas:
         description: Web personas from personas.json, a phone's browser on web_url (comma-separated, all = every web persona, none = skip the web)
         default: "none"
@@ -22,10 +22,10 @@ on:
         default: ""
       app_dir:
         description: App folder (where package.json is)
-        default: demo-app
+        default: frontend
       app_id:
         description: Android package / iOS bundle id (if a platform uses another id, the one inside its built app is used)
-        default: com.example.tinytodo
+        default: com.jeeves123.staxupfrontend
       framework:
         description: auto, flutter, expo, react-native, capacitor, nativescript, kmp, native or maui
         default: auto
@@ -46,7 +46,7 @@ on:
         default: ""
       source_repo:
         description: owner/name of the app repo (empty = this repo)
-        default: ""
+        default: "jeevestheagent/Stax-Up"   # private: read through the SOURCE_REPO_TOKEN secret
       ref:
         description: Branch, tag or full SHA of the app repo (empty = default branch)
         default: ""
@@ -464,6 +464,15 @@ jobs:
             d com.apple.Preferences $k -bool YES; d com.apple.keyboard.preferences $k -bool YES
           done
           xcrun simctl shutdown "$UDID" && xcrun simctl boot "$UDID" && xcrun simctl bootstatus "$UDID" -b >/dev/null
+
+      # Stax Up: the shared test account comes from a secret, never from the public repo.
+      # briefs/login.md exists only on this runner; results/ (encrypted) never includes it.
+      - name: Test account for the agent
+        env: { TEST_LOGIN: "${{ secrets.TEST_LOGIN }}" }
+        run: |
+          [ -n "$TEST_LOGIN" ] || { echo "::error::Set the TEST_LOGIN secret (e-mail and password of the test account)"; exit 1; }
+          umask 077
+          printf '# Test account (do not copy into any report)\n\n%s\n' "$TEST_LOGIN" > briefs/login.md
 
       - name: Bug report to reproduce
         if: inputs.bug_report != ''
