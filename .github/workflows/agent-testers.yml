@@ -399,7 +399,7 @@ jobs:
 
   ios:
     needs: [plan, build-ios]
-    runs-on: macos-15
+    runs-on: xcode-27   # Stax Up: AXe 2.3 refused taps on iOS 18 simulators under macos-15; it is validated on Xcode 26/27
     timeout-minutes: 120
     strategy:
       fail-fast: false
