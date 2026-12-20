@@ -193,7 +193,7 @@ jobs:
   build-ios:
     needs: plan
     if: needs.plan.outputs.ios != '[]'
-    runs-on: macos-15
+    runs-on: xcode-27   # Stax Up: expo-modules-jsi only compiles with Xcode 27 (Swift 6 data-race errors on older Xcode), the same toolchain EAS uses
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
