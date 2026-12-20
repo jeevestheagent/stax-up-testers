@@ -92,10 +92,10 @@
   {
     "id": "clara",
     "platform": "ios",
-    "profile": "Designer, 34, notices every misaligned pixel, refuses location access.",
-    "goal": "Explore the app and judge whether it is worth paying for.",
-    "locale": "fr-FR",
-    "geo": [48.8566, 2.3522],
+    "profile": "Paycheck-to-paycheck retail manager, 34, two credit cards and a car loan, small phone, reads every word before tapping.",
+    "goal": "Sign in, find out how much she owes in total and when she will be debt free, then check what the Payoff Plan says to pay first.",
+    "locale": "en-US",
+    "geo": [41.8781, -87.6298],
     "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "large", "theme": "light"}
   },
   {
@@ -110,19 +110,19 @@
   {
     "id": "noah",
     "platform": "ios",
-    "profile": "Sales rep, 41, big iPhone, the largest standard text size, always in a hurry.",
-    "goal": "Do the main task quickly between two meetings.",
+    "profile": "Retired mechanic, 66, uses the largest text size, slow and careful, distrusts finance apps that hide numbers.",
+    "goal": "Sign in and read every number on the Dashboard and the Payoff Plan with his huge text: nothing may be cut off or overlap.",
     "locale": "en-US",
-    "geo": [30.2672, -97.7431],
+    "geo": [33.4484, -112.074],
     "device": {"simulator": "iPhone 16 Pro Max", "ios": 18, "text_size": "extra-extra-extra-large", "theme": "light"}
   },
   {
     "id": "yuki",
     "platform": "ios",
-    "profile": "Student, 20, reads Japanese, dark mode, expects a polished app.",
-    "goal": "Explore everything and decide whether she would recommend it to a friend.",
-    "locale": "ja-JP",
-    "geo": [34.6937, 135.5023],
+    "profile": "Nurse, 29, dark mode everywhere, checks her spending on breaks, wants answers in two taps.",
+    "goal": "Sign in, look at this month's spending, search for one purchase, and check the Budget tab in dark mode.",
+    "locale": "en-US",
+    "geo": [47.6062, -122.3321],
     "device": {"simulator": "iPhone 16", "ios": 18, "text_size": "medium", "theme": "dark"}
   },
   {
@@ -146,10 +146,10 @@
   {
     "id": "sven",
     "platform": "ios",
-    "profile": "Retired engineer, 80, reads Swedish, the largest accessibility text on a small iPhone.",
-    "goal": "Complete one task: every button must stay readable and reachable.",
-    "locale": "sv-SE",
-    "geo": [59.3293, 18.0686],
+    "profile": "Accountant, 52, low vision: accessibility extra-extra-extra-large text, dark mode, increased contrast, reduced motion.",
+    "goal": "Sign in and use every tab once; report any text, button or number he cannot read, reach or tell apart.",
+    "locale": "en-US",
+    "geo": [44.9778, -93.265],
     "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "accessibility-extra-extra-extra-large", "theme": "dark", "increase_contrast": true, "reduce_motion": true}
   },
   {
@@ -173,10 +173,10 @@
   {
     "id": "wei",
     "platform": "ios",
-    "profile": "Accountant, 45, reads Simplified Chinese, careful, checks every number.",
-    "goal": "Complete the main task and check translations, dates and number formats.",
-    "locale": "zh-CN",
-    "geo": [31.2304, 121.4737],
+    "profile": "Software engineer, 31, impatient power user, taps fast, tries edge cases and empty fields.",
+    "goal": "Sign in, log an extra payment on one debt, try the windfall planner, and try wrong or empty inputs on each form.",
+    "locale": "en-US",
+    "geo": [37.7749, -122.4194],
     "device": {"simulator": "iPhone 16e", "ios": 18, "text_size": "extra-large", "theme": "light"}
   },
   {
