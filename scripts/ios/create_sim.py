@@ -5,6 +5,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 
 
 def simctl(*a):
@@ -76,13 +77,22 @@ def _closest(candidates, wanted):
     return usual[-1]
 
 
-def main(argv=None):
+def main(argv=None, sleep=time.sleep, attempts=7, wait=10):
     args = sys.argv[1:] if argv is None else argv
     wanted, major = args[0], args[1]
-    data = json.loads(simctl("list", "-j", "devicetypes", "runtimes"))
-    model, device_type, rt = select_simulator(data, wanted, major)
+    # Right after a runner boots, CoreSimulator can list only part of the device types (on Dec 21 two
+    # runners offered just "iPhone Duo" while others had every model). Ask again for up to a minute
+    # before settling for a substitute.
+    for attempt in range(attempts):
+        data = json.loads(simctl("list", "-j", "devicetypes", "runtimes"))
+        model, device_type, rt = select_simulator(data, wanted, major)
+        if model == wanted or attempt == attempts - 1:
+            break
+        sleep(wait)
     if model != wanted:
+        offered = ", ".join(t["name"] for t in (rt.get("supportedDeviceTypes") or data.get("devicetypes", [])))
         print(f"{wanted} not available for iOS {rt['version']}: using {model}", file=sys.stderr)
+        print(f"device types offered: {offered}", file=sys.stderr)
     print("UDID=" + simctl("create", "Tester", device_type["identifier"], rt["identifier"]).strip())
     print(f"DEVICE={model}, iOS {rt['version']}")
 

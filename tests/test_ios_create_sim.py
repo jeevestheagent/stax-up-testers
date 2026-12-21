@@ -116,6 +116,25 @@ class TestSelectSimulator(unittest.TestCase):
         data = {"runtimes": [_runtime("27.2")], "devicetypes": [_device("iPhone Duo")]}
         self.assertEqual(self.mod.select_simulator(data, "iPhone 16", "27")[0], "iPhone Duo")
 
+    def test_main_waits_for_device_types_to_load(self):
+        partial = json.dumps({"runtimes": [_runtime("27.2")], "devicetypes": [_device("iPhone Duo")]})
+        full = json.dumps({"runtimes": [_runtime("27.2")], "devicetypes": [_device("iPhone Duo"), _device("iPhone 16")]})
+        lists = [partial, partial, full]
+        sleeps = []
+
+        def fake_simctl(*args):
+            if args[0] == "list":
+                return lists.pop(0)
+            return "UDID-1\n"
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                self.mod.main(["iPhone 16", "27"], sleep=sleeps.append)
+        self.assertEqual(len(sleeps), 2)
+        self.assertIn("DEVICE=iPhone 16, iOS 27.2", stdout.getvalue())
+        self.assertEqual(stderr.getvalue(), "")
+
     def test_empty_devicetypes_raises_system_exit(self):
         data = {
             "runtimes": [
@@ -157,7 +176,7 @@ class TestSelectSimulator(unittest.TestCase):
         stderr = io.StringIO()
         with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
             with redirect_stdout(stdout), redirect_stderr(stderr):
-                self.mod.main(["iPad Pro", "18"])
+                self.mod.main(["iPad Pro", "18"], sleep=lambda _s: None)
 
         self.assertEqual(
             stdout.getvalue().splitlines(),
