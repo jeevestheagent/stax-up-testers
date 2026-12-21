@@ -100,6 +100,22 @@ class TestSelectSimulator(unittest.TestCase):
         model, _, _ = self.mod.select_simulator(data, "iPhone 17", "18")
         self.assertEqual(model, "iPhone 16")
 
+    def test_fallback_skips_foldables_and_keeps_the_size(self):
+        # Seen on a GitHub runner: the wanted models were missing and the old fallback took the last
+        # iPhone in the list, a dual-screen "iPhone Duo" on which screenshots fail.
+        types = [_device("iPhone 17"), _device("iPhone 17 Pro"), _device("iPhone 17 Pro Max"),
+                 _device("iPhone 17e"), _device("iPhone Air"), _device("iPhone Duo")]
+        data = {"runtimes": [_runtime("27.2")], "devicetypes": types}
+        pick = lambda wanted: self.mod.select_simulator(data, wanted, "27")[0]
+        self.assertEqual(pick("iPhone 16 Pro Max"), "iPhone 17 Pro Max")
+        self.assertEqual(pick("iPhone 16e"), "iPhone 17e")
+        self.assertEqual(pick("iPhone SE (3rd generation)"), "iPhone 17e")
+        self.assertEqual(pick("iPhone 16"), "iPhone 17")
+
+    def test_foldable_only_as_last_resort(self):
+        data = {"runtimes": [_runtime("27.2")], "devicetypes": [_device("iPhone Duo")]}
+        self.assertEqual(self.mod.select_simulator(data, "iPhone 16", "27")[0], "iPhone Duo")
+
     def test_empty_devicetypes_raises_system_exit(self):
         data = {
             "runtimes": [
