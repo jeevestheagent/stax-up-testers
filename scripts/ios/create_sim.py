@@ -38,8 +38,42 @@ def select_simulator(data, wanted, major):
     else:
         family = "iPad" if wanted.startswith("iPad") else "iPhone"
         candidates = [n for n in types if n.startswith(family)] or list(types)
-        model = candidates[-1]
+        model = _closest(candidates, wanted)
     return model, types[model], rt
+
+
+# Foldable and dual-screen models: screenshots and taps fail on them, so they are a last resort.
+_UNUSUAL = re.compile(r"\b(Duo|Fold|Flip)\b", re.I)
+
+
+def _size_class(name):
+    """Rough screen-size class from a model name, so a missing SE falls back to a small phone, not a Pro Max."""
+    n = name.lower()
+    if "pro max" in n:
+        return "pro max"
+    for word in ("plus", "mini", "air", "se", "pro"):
+        if re.search(rf"\b{word}\b", n):
+            return word
+    if re.search(r"\d+e\b", n):
+        return "e"
+    return "base"
+
+
+def _closest(candidates, wanted):
+    """Newest model of the same size class, else the newest plain model, else the newest one at all.
+    Each step skips foldables while anything else is left."""
+    usual = [n for n in candidates if not _UNUSUAL.search(n)] or candidates
+    want = _size_class(wanted)
+    small = {"se", "mini", "e"}
+    for pick in (
+        lambda n: _size_class(n) == want,
+        lambda n: want in small and _size_class(n) in small,
+        lambda n: _size_class(n) == "base",
+    ):
+        match = [n for n in usual if pick(n)]
+        if match:
+            return match[-1]
+    return usual[-1]
 
 
 def main(argv=None):
