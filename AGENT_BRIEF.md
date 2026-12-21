@@ -16,8 +16,9 @@ Android
 iOS
 - See the screen: `python3 scripts/ios/screen.py results/<persona> <NN>` (positions in points).
 - `bash scripts/ios/gesture.sh tap X Y | scroll down | back | dismiss-sheet | enter | relaunch`
-- Type: `python3 scripts/ios/type.py "text"` (tap the field first). It pastes: if iOS asks to
-  paste from "CoreSimulatorBridge", tap Allow Paste. That alert comes from the tool, not the app.
+- Type: `python3 scripts/ios/type.py "text"` (tap the field first). Plain text is typed key by key;
+  text with accents is pasted: if iOS asks to paste from "CoreSimulatorBridge", tap Allow Paste.
+  That alert comes from the tool, not the app. Take a screenshot to check the field before moving on.
 Web (the site in the phone's browser)
 - See the screen: `python3 scripts/web/screen.py results/<persona> <NN>` (positions in CSS pixels).
   It also prints the address, how far the page is scrolled and what went wrong since the last one.
