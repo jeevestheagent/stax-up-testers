@@ -21,9 +21,9 @@ class IosTypeTests(unittest.TestCase):
     def test_fallback_uses_end_of_options_for_leading_dash(self):
         ios_type = _load_ios_type()
         cases = [
-            ("-42", "-42"),
-            ("--help", "--help"),
-            ("-caf\u00e9", "-cafe"),
+            ("-42", "-42"),          # ASCII: typed directly
+            ("--help", "--help"),    # ASCII: typed directly
+            ("-caf\u00e9", "-cafe"),  # paste fails, falls back to ASCII typing
         ]
         for raw, expected_ascii in cases:
             with self.subTest(text=raw):
@@ -111,6 +111,38 @@ class IosTypeTests(unittest.TestCase):
         )
         self.assertFalse(any(cmd[:2] == ["axe", "type"] for cmd, _ in calls))
         self.assertIn("typed:", buf.getvalue())
+
+    def test_ascii_text_is_typed_not_pasted(self):
+        # The sign-in case: e-mail and password go in key by key, never through Cmd+V.
+        ios_type = _load_ios_type()
+        calls = []
+
+        def fake_run(cmd, **kwargs):
+            calls.append(cmd)
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = ios_type.type_text("tester@example.com", "SIM-1", run=fake_run)
+
+        self.assertEqual(rc, 0)
+        self.assertIn(["axe", "type", "--udid", "SIM-1", "--", "tester@example.com"], calls)
+        self.assertFalse(any(cmd[0] == "xcrun" for cmd in calls))
+        self.assertFalse(any(cmd[:2] == ["axe", "key-combo"] and "25" in cmd for cmd in calls))
+
+    def test_stuck_call_times_out_instead_of_hanging(self):
+        ios_type = _load_ios_type()
+
+        def fake_run(cmd, **kwargs):
+            self.assertIn("timeout", kwargs)
+            if cmd[:2] == ["axe", "type"]:
+                raise subprocess.TimeoutExpired(cmd, kwargs["timeout"])
+            return subprocess.CompletedProcess(cmd, 0, "", "")
+
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = ios_type.type_text("abc", "SIM-1", run=fake_run)
+        self.assertEqual(rc, 124)
+        self.assertIn("timed out", buf.getvalue())
 
     def test_fallback_failure_returns_nonzero_and_prints_error(self):
         ios_type = _load_ios_type()
