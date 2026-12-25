@@ -159,8 +159,8 @@ class TestSelectSimulator(unittest.TestCase):
 
     def test_main_substitutes_when_creating_wanted_model_fails(self):
         payload = json.dumps({
-            "runtimes": [_runtime("27.2", supported=[_device("iPhone Duo")])],
-            "devicetypes": [_device("iPhone Duo"), _device("iPhone 16")],
+            "runtimes": [_runtime("27.2", supported=[_device("iPhone Duo"), _device("iPhone 16e")])],
+            "devicetypes": [_device("iPhone Duo"), _device("iPhone 16e"), _device("iPhone 16")],
         })
 
         def fake_simctl(*args):
@@ -168,14 +168,60 @@ class TestSelectSimulator(unittest.TestCase):
                 return payload
             if args[2].endswith("iPhone-16"):
                 raise subprocess.CalledProcessError(1, "simctl", stderr="Incompatible device")
-            return "UDID-DUO\n"
+            return "UDID-E\n"
 
         stdout, stderr = io.StringIO(), io.StringIO()
         with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
             with redirect_stdout(stdout), redirect_stderr(stderr):
                 self.mod.main(["iPhone 16", "27"], sleep=lambda _s: None)
-        self.assertIn("DEVICE=iPhone Duo, iOS 27.2", stdout.getvalue())
+        self.assertIn("DEVICE=iPhone 16e, iOS 27.2", stdout.getvalue())
         self.assertIn("Incompatible device", stderr.getvalue())
+
+    def test_main_stops_instead_of_using_a_duo(self):
+        # Seen on Dec 25: simctl refused the wanted model ("Incompatible device") and only the Duo was left.
+        payload = json.dumps({
+            "runtimes": [_runtime("27.2", supported=[_device("iPhone Duo")])],
+            "devicetypes": [_device("iPhone Duo"), _device("iPhone 16 Pro Max")],
+        })
+        created = []
+
+        def fake_simctl(*args):
+            if args[0] == "list":
+                return payload
+            created.append(args[2])
+            raise subprocess.CalledProcessError(1, "simctl", stderr="Incompatible device")
+
+        with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
+            with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as ctx:
+                    self.mod.main(["iPhone 16 Pro Max", "27"], sleep=lambda _s: None)
+        self.assertIn("Re-run the failed job", str(ctx.exception))
+        self.assertFalse(any("Duo" in c for c in created))
+
+    def test_main_uses_another_runtime_that_supports_the_model(self):
+        payload = json.dumps({
+            "runtimes": [
+                _runtime("26.4", supported=[_device("iPhone 16")]),
+                _runtime("27.2", supported=[_device("iPhone Duo")]),
+            ],
+            "devicetypes": [_device("iPhone Duo"), _device("iPhone 16")],
+        })
+        created = []
+
+        def fake_simctl(*args):
+            if args[0] == "list":
+                return payload
+            if args[3].endswith("27.2"):
+                raise subprocess.CalledProcessError(1, "simctl", stderr="Incompatible device")
+            created.append(args[3])
+            return "UDID-26\n"
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                self.mod.main(["iPhone 16", "27"], sleep=lambda _s: None)
+        self.assertEqual(created, ["com.apple.CoreSimulator.SimRuntime.iOS-26.4"])
+        self.assertIn("DEVICE=iPhone 16, iOS 26.4", stdout.getvalue())
 
     def test_empty_devicetypes_raises_system_exit(self):
         data = {
