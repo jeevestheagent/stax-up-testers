@@ -103,6 +103,27 @@ def main(argv=None, sleep=time.sleep, attempts=3, wait=10):
                 print("UDID=" + udid)
                 print(f"DEVICE={wanted}, iOS {rt['version']}")
                 return
+        # Another installed iOS runtime may still take the wanted model (an older point release, say).
+        if wanted in known:
+            others = sorted(
+                (
+                    r for r in data.get("runtimes", [])
+                    if r is not rt and r.get("isAvailable") and ".SimRuntime.iOS" in r.get("identifier", "")
+                    and wanted in {t["name"] for t in r.get("supportedDeviceTypes") or []}
+                ),
+                key=_version_key,
+            )
+            if others:
+                other = others[-1]
+                print(f"using iOS {other['version']}, which supports {wanted}", file=sys.stderr)
+                print("UDID=" + simctl("create", "Tester", known[wanted]["identifier"], other["identifier"]).strip())
+                print(f"DEVICE={wanted}, iOS {other['version']}")
+                return
+        # Screenshots fail on foldable and dual-screen models, so a tester on one only burns money. Stop here,
+        # before the agent starts: re-running the failed job usually lands on a runner with normal models.
+        if _UNUSUAL.search(model):
+            sys.exit(f"Only {model} is available on this runner for iOS {rt['version']}, and testers can't take "
+                     f"screenshots on it. Re-run the failed job to get another runner.")
         print(f"{wanted} not available for iOS {rt['version']}: using {model}", file=sys.stderr)
     print("UDID=" + simctl("create", "Tester", device_type["identifier"], rt["identifier"]).strip())
     print(f"DEVICE={model}, iOS {rt['version']}")
