@@ -77,12 +77,12 @@ def _closest(candidates, wanted):
     return usual[-1]
 
 
-def main(argv=None, sleep=time.sleep, attempts=7, wait=10):
+def main(argv=None, sleep=time.sleep, attempts=3, wait=10):
     args = sys.argv[1:] if argv is None else argv
     wanted, major = args[0], args[1]
-    # Right after a runner boots, CoreSimulator can list only part of the device types (on Dec 21 two
-    # runners offered just "iPhone Duo" while others had every model). Ask again for up to a minute
-    # before settling for a substitute.
+    # A few runners list only "iPhone Duo" as supported by the iOS runtime, even though the Mac knows every
+    # model. Waiting didn't change that (Dec 21), so: ask again briefly, then try to create the wanted model
+    # anyway, and only substitute if simctl refuses it.
     for attempt in range(attempts):
         data = json.loads(simctl("list", "-j", "devicetypes", "runtimes"))
         model, device_type, rt = select_simulator(data, wanted, major)
@@ -91,11 +91,21 @@ def main(argv=None, sleep=time.sleep, attempts=7, wait=10):
         sleep(wait)
     if model != wanted:
         offered = ", ".join(t["name"] for t in (rt.get("supportedDeviceTypes") or data.get("devicetypes", [])))
+        known = {t["name"]: t for t in data.get("devicetypes", [])}
+        print(f"{wanted} not listed for iOS {rt['version']} (offered: {offered})", file=sys.stderr)
+        if wanted in known:
+            try:
+                udid = simctl("create", "Tester", known[wanted]["identifier"], rt["identifier"]).strip()
+            except subprocess.CalledProcessError as e:
+                print(f"creating {wanted} anyway failed: {(e.stderr or '').strip()[-200:]}", file=sys.stderr)
+            else:
+                print(f"created {wanted} anyway", file=sys.stderr)
+                print("UDID=" + udid)
+                print(f"DEVICE={wanted}, iOS {rt['version']}")
+                return
         print(f"{wanted} not available for iOS {rt['version']}: using {model}", file=sys.stderr)
-        print(f"device types offered: {offered}", file=sys.stderr)
     print("UDID=" + simctl("create", "Tester", device_type["identifier"], rt["identifier"]).strip())
     print(f"DEVICE={model}, iOS {rt['version']}")
-
 
 if __name__ == "__main__":
     main()

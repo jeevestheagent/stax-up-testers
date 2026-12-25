@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import json
+import subprocess
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
@@ -134,6 +135,47 @@ class TestSelectSimulator(unittest.TestCase):
         self.assertEqual(len(sleeps), 2)
         self.assertIn("DEVICE=iPhone 16, iOS 27.2", stdout.getvalue())
         self.assertEqual(stderr.getvalue(), "")
+
+    def test_main_creates_wanted_model_when_runtime_list_is_short(self):
+        # Seen on Dec 21: the runtime listed only "iPhone Duo", but the Mac knew the iPhone SE.
+        payload = json.dumps({
+            "runtimes": [_runtime("27.2", supported=[_device("iPhone Duo")])],
+            "devicetypes": [_device("iPhone Duo"), _device("iPhone SE (3rd generation)")],
+        })
+        created = []
+
+        def fake_simctl(*args):
+            if args[0] == "list":
+                return payload
+            created.append(args[2])
+            return "UDID-SE\n"
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                self.mod.main(["iPhone SE (3rd generation)", "27"], sleep=lambda _s: None)
+        self.assertEqual(created, ["com.apple.CoreSimulator.SimDeviceType.iPhone-SE-(3rd-generation)"])
+        self.assertIn("DEVICE=iPhone SE (3rd generation), iOS 27.2", stdout.getvalue())
+
+    def test_main_substitutes_when_creating_wanted_model_fails(self):
+        payload = json.dumps({
+            "runtimes": [_runtime("27.2", supported=[_device("iPhone Duo")])],
+            "devicetypes": [_device("iPhone Duo"), _device("iPhone 16")],
+        })
+
+        def fake_simctl(*args):
+            if args[0] == "list":
+                return payload
+            if args[2].endswith("iPhone-16"):
+                raise subprocess.CalledProcessError(1, "simctl", stderr="Incompatible device")
+            return "UDID-DUO\n"
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.object(self.mod, "simctl", side_effect=fake_simctl):
+            with redirect_stdout(stdout), redirect_stderr(stderr):
+                self.mod.main(["iPhone 16", "27"], sleep=lambda _s: None)
+        self.assertIn("DEVICE=iPhone Duo, iOS 27.2", stdout.getvalue())
+        self.assertIn("Incompatible device", stderr.getvalue())
 
     def test_empty_devicetypes_raises_system_exit(self):
         data = {
